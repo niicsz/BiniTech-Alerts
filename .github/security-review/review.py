@@ -148,13 +148,29 @@ def parse_answer(answer):
 
 
 def notholy(body):
-    req = urllib.request.Request(NOTHOLY_URL, data=json.dumps(body).encode(), method="POST", headers={
+    data = json.dumps({**body, "stream": True, "stream_options": {"include_usage": True}}).encode()
+    req = urllib.request.Request(NOTHOLY_URL, data=data, method="POST", headers={
         "Authorization": f"Bearer {os.environ['NOTHOLY_API_KEY']}",
         "Content-Type": "application/json",
-        "Accept": "application/json",
+        "Accept": "text/event-stream",
     })
+    parts, model, usage = [], None, {}
     with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as r:
-        return json.loads(r.read())
+        for raw in r:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                continue
+            event = line[5:].strip()
+            if event == "[DONE]":
+                break
+            chunk = json.loads(event)
+            if chunk.get("error"):
+                raise ValueError(str(chunk["error"])[:300])
+            model = chunk.get("model") or model
+            usage = chunk.get("usage") or usage
+            for choice in chunk.get("choices") or []:
+                parts.append((choice.get("delta") or {}).get("content") or "")
+    return {"model": model, "usage": usage, "choices": [{"message": {"content": "".join(parts)}}]}
 
 
 def ask(repo, task, payload):
