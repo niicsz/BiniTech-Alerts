@@ -1,5 +1,7 @@
 package com.binitech.alerts.adapters.outbound.push
 
+import com.binitech.alerts.adapters.inbound.web.AlertStream
+import com.binitech.alerts.adapters.inbound.web.TooManySubscribersException
 import com.binitech.alerts.application.ports.outbound.AlertBroadcastPort
 import com.binitech.alerts.domain.Alert
 import java.io.IOException
@@ -10,12 +12,12 @@ import org.springframework.http.MediaType
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 import tools.jackson.databind.ObjectMapper
 
-class SseAlertBroadcaster(private val json: ObjectMapper) : AlertBroadcastPort {
+class SseAlertBroadcaster(private val json: ObjectMapper) : AlertBroadcastPort, AlertStream {
 
     private val log = LoggerFactory.getLogger(SseAlertBroadcaster::class.java)
     private val subscribers: MutableSet<SseEmitter> = ConcurrentHashMap.newKeySet()
 
-    fun subscribe(): SseEmitter {
+    override fun subscribe(): SseEmitter {
         if (subscribers.size >= MAX_SUBSCRIBERS) {
             throw TooManySubscribersException()
         }
@@ -38,7 +40,7 @@ class SseAlertBroadcaster(private val json: ObjectMapper) : AlertBroadcastPort {
         log.info("Alerta {} enviado para {} app(s): {}", event, subscribers.size, alert.title)
     }
 
-    fun heartbeat() {
+    override fun heartbeat() {
         subscribers.forEach { send(it, SseEmitter.event().comment("ping")) }
     }
 
@@ -52,8 +54,6 @@ class SseAlertBroadcaster(private val json: ObjectMapper) : AlertBroadcastPort {
             subscribers.remove(emitter)
         }
     }
-
-    class TooManySubscribersException : RuntimeException("Muitos apps conectados ao stream de alertas.")
 
     companion object {
         const val MAX_SUBSCRIBERS = 50

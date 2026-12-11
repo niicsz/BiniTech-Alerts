@@ -3,7 +3,6 @@ package com.binitech.alerts.adapters.inbound.web
 import com.binitech.alerts.adapters.inbound.web.generated.api.AlertsApi
 import com.binitech.alerts.adapters.inbound.web.generated.model.AlertDTO
 import com.binitech.alerts.adapters.inbound.web.generated.model.TargetStatusDTO
-import com.binitech.alerts.adapters.outbound.push.SseAlertBroadcaster
 import com.binitech.alerts.application.ports.inbound.AlertUseCase
 import com.binitech.alerts.application.ports.inbound.ProbeUseCase
 import org.springframework.http.HttpStatus
@@ -17,7 +16,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 class AlertsController(
     private val alerts: AlertUseCase,
     private val probes: ProbeUseCase,
-    private val stream: SseAlertBroadcaster,
+    private val stream: AlertStream,
 ) : AlertsApi {
 
     override fun listAlerts(limit: Int): ResponseEntity<List<AlertDTO>> =

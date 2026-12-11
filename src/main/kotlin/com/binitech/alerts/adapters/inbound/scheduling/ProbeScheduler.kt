@@ -1,11 +1,11 @@
 package com.binitech.alerts.adapters.inbound.scheduling
 
-import com.binitech.alerts.adapters.outbound.push.SseAlertBroadcaster
+import com.binitech.alerts.adapters.inbound.web.AlertStream
 import com.binitech.alerts.application.ports.inbound.ProbeUseCase
 import org.slf4j.LoggerFactory
 import org.springframework.scheduling.annotation.Scheduled
 
-class ProbeScheduler(private val probes: ProbeUseCase, private val stream: SseAlertBroadcaster) {
+class ProbeScheduler(private val probes: ProbeUseCase, private val stream: AlertStream) {
 
     private val log = LoggerFactory.getLogger(ProbeScheduler::class.java)
 

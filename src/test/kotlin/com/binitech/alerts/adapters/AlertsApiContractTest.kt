@@ -3,7 +3,7 @@ package com.binitech.alerts.adapters
 import com.binitech.alerts.adapters.inbound.web.AlertsController
 import com.binitech.alerts.adapters.inbound.web.ApiTokenFilter
 import com.binitech.alerts.adapters.inbound.web.GlobalExceptionHandler
-import com.binitech.alerts.adapters.outbound.push.SseAlertBroadcaster
+import com.binitech.alerts.adapters.inbound.web.AlertStream
 import com.binitech.alerts.application.ports.inbound.AlertUseCase
 import com.binitech.alerts.application.ports.inbound.ProbeUseCase
 import com.binitech.alerts.domain.Alert
@@ -51,7 +51,7 @@ class AlertsApiContractTest {
     private lateinit var probes: ProbeUseCase
 
     @MockitoBean
-    private lateinit var stream: SseAlertBroadcaster
+    private lateinit var stream: AlertStream
 
     private val now = Instant.parse("2026-11-01T12:00:00Z")
 
