@@ -1,5 +1,6 @@
 package com.binitech.alerts.adapters
 
+import com.binitech.alerts.adapters.inbound.web.TooManySubscribersException
 import com.binitech.alerts.adapters.outbound.push.SseAlertBroadcaster
 import com.binitech.alerts.domain.Alert
 import com.binitech.alerts.domain.AlertKind
@@ -42,6 +43,6 @@ class SseAlertBroadcasterTest {
         val broadcaster = SseAlertBroadcaster(JsonMapper.builder().build())
         repeat(SseAlertBroadcaster.MAX_SUBSCRIBERS) { broadcaster.subscribe() }
         assertEquals(SseAlertBroadcaster.MAX_SUBSCRIBERS, broadcaster.subscriberCount())
-        assertFailsWith<SseAlertBroadcaster.TooManySubscribersException> { broadcaster.subscribe() }
+        assertFailsWith<TooManySubscribersException> { broadcaster.subscribe() }
     }
 }
